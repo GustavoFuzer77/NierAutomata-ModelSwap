@@ -3,6 +3,9 @@
 NierFramework native plugin: give the playable character (2B / 9S / A2) another character's look (model) in real time,
 keeping the character itself (behavior, stats, moves). Requires NierFramework API 1.6.
 
+## Mod page
+https://www.nexusmods.com/nierautomata/mods/859
+
 ## Use
 
 Menu (Insert) > Plugins > **Model Swap**: pick a look and press **Apply**. Looks in the list: 2B, 9S, A2, Commander,
