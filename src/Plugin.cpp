@@ -113,6 +113,7 @@ constexpr Look LOOKS[] = {
 enum class Step { Idle, WaitModels, Spawn, TakeControl, RemoveOld };
 Step g_step{Step::Idle};
 std::atomic<int32_t> g_request{-1}; // visual to apply (0 = own model), -1 = none
+std::atomic_bool g_switch_request{false}; // "Switch to partner" pressed
 std::atomic<bool> g_realtime{true};
 uint32_t g_behavior{}, g_visual{}, g_old{}, g_clone{}, g_partner{};
 int32_t g_old_hp{};
@@ -159,7 +160,26 @@ void start(uint32_t visual) {
     set_status("Loading the model...");
 }
 
+// Control goes to the partner (the buddy-controlled character the player points to): the game's Pl0000.changePlayer,
+// called on the partner like nier.player.swap does. Game thread.
+void switch_to_partner() {
+    const auto player = g_fn->get_player_handle();
+    const auto partner = player != 0 ? field(player, PL_BUDDY) : 0;
+    if (partner == 0 || !g_fn->entity_is_valid(partner) || field(partner, PL_CONTROL_TYPE) != 1) {
+        set_status("No partner to switch to");
+        return;
+    }
+    if (!call_member("Pl0000.changePlayer", g_fn->entity_get_behavior(partner))) {
+        set_status("Switch to partner failed (see log)");
+        return;
+    }
+    set_status("Switched to the partner: apply a look to change its look");
+}
+
 void tick() {
+    if (g_switch_request.exchange(false) && g_step == Step::Idle) {
+        switch_to_partner();
+    }
     if (const auto req = g_request.exchange(-1); req >= 0 && g_step == Step::Idle) {
         start(static_cast<uint32_t>(req));
     }
@@ -294,6 +314,13 @@ void on_draw_ui(void*) {
     if (ImGui::Button("Apply")) {
         const auto visual = g_selected >= 0 ? LOOKS[g_selected].visual : static_cast<uint32_t>(std::strtoul(g_custom, nullptr, 16));
         g_request = static_cast<int32_t>(visual);
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Switch to partner")) {
+        g_switch_request = true;
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Take control of your partner (9S...), then Apply to change its look");
     }
     ImGui::SameLine();
     if (ImGui::Button("Forget looks")) {

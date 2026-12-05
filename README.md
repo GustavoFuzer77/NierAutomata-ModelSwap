@@ -24,8 +24,8 @@ clothes...).
 It also hides what A2's character attaches to the player whatever the look: its hair entity (`a2wig`) unless the look is
 A2, and the face shell (`PlFaceMask`) on looks other than 2B / A2 / 9S.
 
-PS: the swap applies to the character you control. To change your partner's look, switch control to the partner
-first (change player), then apply the look from there.
+PS: the swap applies to the character you control. To change your partner's look, press **Switch to partner**
+(you take control of 9S...), then pick the look and press **Apply**. Press it again to go back.
 
 ## Known limitations
 
