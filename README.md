@@ -22,7 +22,9 @@ The character's outfit logic only knows its own pieces: it shows every piece of 
 shares one of its own names (A2's logic hides "Hair" / "Body", so Devola / Popola lost their hair and limbs). While
 wearing 9S's, A2's, the Bunker YoRHa NPC's or Devola / Popola's look, **PageUp** cycles that look's outfits (mesh
 visibility: normal, DLC, damaged 9S variants, A2 without cloth / hair, NPC styles, the twins' standing / sitting
-clothes...).
+clothes...). With **2B's own look** (also when you simply play 2B), PageUp cycles normal, DLC, no skirt, broken,
+DLC broken, armor, armor without helmet and the game's own outfit; her face, expressions and blindfold stay with the
+game (the full armor hides them).
 
 It also hides what A2's character attaches to the player whatever the look: its hair entity (`a2wig`) unless the look is
 A2, and the face shell (`PlFaceMask`) on looks other than 2B / A2 / 9S.

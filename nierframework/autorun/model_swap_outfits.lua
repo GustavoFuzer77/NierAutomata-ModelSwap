@@ -1,4 +1,4 @@
--- NierAutomata-ModelSwap: outfits for a player wearing another character's look (9S, A2, Bunker YoRHa NPC).
+-- NierAutomata-ModelSwap: outfits for a player wearing another character's look (9S, A2, Bunker YoRHa NPC), and 2B's own.
 -- 2B's outfit logic does not know the other model's pieces and leaves every version visible; this script picks one set.
 -- PageUp = next outfit of the model worn. Only the body pieces listed per character (and their DLC_ copies) are
 -- touched; face / blindfold stay with the game.
@@ -27,6 +27,26 @@ local characters = {
             { name = "no cloth", show = { "Body", "Hair" } },
             { name = "DLC, no cloth", dlc = true, show = { "Body" }, keep = { "Hair" } },
             { name = "no hair", show = { "Body", "Cloth" } },
+            { name = "game (no overrides)" },
+        },
+    },
+    {
+        -- 2B's own look (also when playing 2B herself: the overrides are written after the game's own outfit logic).
+        -- `free` = pieces left to the game (face expressions, blindfold), except in the full armor, which hides them.
+        name = "2B",
+        marker = "Feather",
+        pieces = function(plain)
+            return plain == "Body" or plain == "Skirt" or plain == "Broken" or plain == "Hair" or plain == "Feather"
+                or plain == "Eyelash" or plain == "Eyemask" or plain:sub(1, 7) == "facial_" or plain:sub(1, 6) == "Armor_"
+        end,
+        outfits = {
+            { name = "normal", show = { "Body", "Skirt", "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
+            { name = "DLC", dlc = true, show = { "Body", "Skirt" }, keep = { "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
+            { name = "no skirt", show = { "Body", "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
+            { name = "broken", show = { "Body", "Broken", "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
+            { name = "DLC broken", dlc = true, show = { "Body", "Broken" }, keep = { "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
+            { name = "armor", show = { "Armor_Body", "Armor_Head" } },
+            { name = "armor, no helmet", show = { "Armor_Body", "Hair", "Feather" }, free = { "Eyelash", "Eyemask", "facial_normal", "facial_serious" } },
             { name = "game (no overrides)" },
         },
     },
@@ -105,12 +125,15 @@ local function apply(p, c, meshes)
         p:clear_mesh_visible()
         return
     end
-    local show, keep = {}, {}
+    local show, keep, free = {}, {}, {}
     for _, n in ipairs(o.show) do show[n] = true end
     for _, n in ipairs(o.keep or {}) do keep[n] = true end -- shown as the non-DLC mesh even in a DLC outfit
+    for _, n in ipairs(o.free or {}) do free[n] = true end -- left to the game
     for _, m in ipairs(meshes) do
         local plain, is_dlc = split(m.name)
-        if c.pieces(plain) then
+        if free[plain] then
+            p:clear_mesh_visible(m.name)
+        elseif c.pieces(plain) then
             local on = (show[plain] == true and is_dlc == (o.dlc == true)) or (keep[plain] == true and not is_dlc)
             p:set_mesh_visible(m.name, on)
         end
@@ -177,4 +200,4 @@ nier.on_frame(function()
         nier.log("OUTFIT", current.name, "->", current.outfits[idx[current.name]].name)
     end
 end)
-nier.log("OUTFIT loaded: PageUp = next outfit (player wearing 9S's or A2's model)")
+nier.log("OUTFIT loaded: PageUp = next outfit (2B, 9S, A2, NPC looks)")
